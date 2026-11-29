@@ -1,7 +1,7 @@
 import { uiLocale } from '@/utils/uiLocale';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate, useSearchParams, Link } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -24,6 +24,7 @@ import type {
   ReceivedGift,
 } from '../api/gift';
 
+import InsufficientBalancePrompt from '../components/InsufficientBalancePrompt';
 import { cn } from '../lib/utils';
 import { copyToClipboard } from '../utils/clipboard';
 import { buildGiftClaimArtifacts } from '../utils/giftShare';
@@ -705,17 +706,11 @@ function BuyTabContent({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="rounded-xl border border-warning-500/20 bg-warning-500/5 p-3"
           >
-            <p className="text-sm text-warning-400">
-              {t('gift.insufficientBalance')}{' '}
-              <Link
-                to="/balance"
-                className="font-medium text-accent-400 underline underline-offset-2"
-              >
-                {t('gift.topUpBalance')}
-              </Link>
-            </p>
+            <InsufficientBalancePrompt
+              missingAmountKopeks={currentPrice - config.balance_kopeks}
+              compact
+            />
           </motion.div>
         )}
       </AnimatePresence>
